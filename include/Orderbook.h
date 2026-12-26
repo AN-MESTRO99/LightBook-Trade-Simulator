@@ -3,19 +3,18 @@
 
 #include "Order.h"
 
-using namespace std;
 #include<cstdint>
 #include<map>
 #include<unordered_map>
 #include<list>
 #include<functional>
-//#include<optional>  //need to switch from gcc 6.3.0 to gcc 8 
+#include<optional>   
 
 
 class OrderBook{
     private:
         using Price = int64_t;
-        using OrderList = list<Order>;
+        using OrderList = std::list<Order>;
 
         // Orders with the same price grouped together in a list
         struct PriceLevel{
@@ -24,10 +23,10 @@ class OrderBook{
         };
 
         // Buy side: highest price first
-        using BidLevels = map<Price, PriceLevel, greater<Price>>;
+        using BidLevels = std::map<Price, PriceLevel, std::greater<Price>>;
 
         // Sell side: lowest price first
-        using AskLevels = map<Price, PriceLevel, less<Price>>;
+        using AskLevels = std::map<Price, PriceLevel, std::less<Price>>;
 
         BidLevels bids;
         AskLevels asks;
@@ -39,9 +38,18 @@ class OrderBook{
             OrderList::iterator position;
         };
 
-        unordered_map<uint64_t, OrderLocation> OrderIndex;
+        std::unordered_map<uint64_t, OrderLocation> OrderIndex;
 
     public:
+
+        bool addOrder(const Order &order) ;
+
+        bool removeOrder(const uint64_t OrderId) ;
+
+        std::optional<int64_t> BestBid() const;
+        std::optional<int64_t> BestAsk() const;
+
+        void display() const;
 
 
 };
