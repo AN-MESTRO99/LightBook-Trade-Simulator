@@ -7,12 +7,12 @@ using namespace std;
 #include <stdexcept>
 
 
-// Add an order
 bool OrderBook::addOrder(const Order &order){
     const uint64_t id = order.getOrderID();
     const int64_t price = order.getPrice();
     const uint64_t quantity = order.getRemainingQuantity();
 
+    // Reject invalid or already registered orders
     if(quantity==0 || OrderIndex.find(id)!=OrderIndex.end()){
         return false;
     }
@@ -32,7 +32,7 @@ bool OrderBook::addOrder(const Order &order){
                 OrderLocation{Side::BUY, price, orderIt}
             );
 
-            if(!result.second){
+            if(!result.second){//not actually required, just a habitual check for return value of emplace
                 level.totalQuantity -= quantity;
                 level.orders.erase(orderIt);
                 
@@ -44,7 +44,7 @@ bool OrderBook::addOrder(const Order &order){
             }
         }
 
-        catch(...){
+        catch(...){ //especially for runtime or any other errors
             level.totalQuantity -= quantity;
                 level.orders.erase(orderIt);
                 
@@ -72,7 +72,7 @@ bool OrderBook::addOrder(const Order &order){
                 OrderLocation{Side::SELL, price, orderIt}
             );
 
-            if(!result.second){
+            if(!result.second){//not actually required, just a habitual check for return value of emplace
                 level.totalQuantity -= quantity;
                 level.orders.erase(orderIt);
                 
@@ -84,7 +84,7 @@ bool OrderBook::addOrder(const Order &order){
             }
         }
 
-        catch(...){
+        catch(...){//especially for runtime or any other errors
             level.totalQuantity -= quantity;
                 level.orders.erase(orderIt);
                 
@@ -99,4 +99,59 @@ bool OrderBook::addOrder(const Order &order){
 
     return false;
 
+}
+
+bool OrderBook::removeOrder(uint64_t orderID){
+    auto indexIt = OrderIndex.find(orderID);
+
+    // Order doesn't exist
+    if(indexIt == OrderIndex.end()){
+        return false;
+    }
+
+    OrderLocation location = indexIt->second;
+
+    if(location.side == Side::BUY){
+        auto levelIt = bids.find(location.price);
+
+        if(levelIt == bids.end()){
+            throw logic_error("Bid price level missing");
+        }
+        
+        PriceLevel& priceLevelIt = levelIt->second;
+
+        uint64_t quantity = location.position->getRemainingQuantity();
+        
+        priceLevelIt.totalQuantity -= quantity;
+        priceLevelIt.orders.erase(location.position);
+
+        // Delete empty price level
+        if(priceLevelIt.orders.empty()){
+            bids.erase(levelIt);
+        }
+    }
+
+    else{
+        auto levelIt = asks.find(location.price);
+
+        if(levelIt == asks.end()){
+            throw logic_error("Ask price level missing");
+        }
+        
+        PriceLevel& priceLevelIt = levelIt->second;
+
+        uint64_t quantity = location.position->getRemainingQuantity();
+        
+        priceLevelIt.totalQuantity -= quantity;
+        priceLevelIt.orders.erase(location.position);
+
+        // Delete empty price level
+        if(priceLevelIt.orders.empty()){
+            asks.erase(levelIt);
+        }
+    }
+
+    OrderIndex.erase(indexIt);
+
+    return true;
 }
