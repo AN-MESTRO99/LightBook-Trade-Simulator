@@ -155,3 +155,20 @@ bool OrderBook::removeOrder(uint64_t orderID){
 
     return true;
 }
+
+// Get the highest bid
+optional<int64_t> OrderBook::BestBid() const{
+
+        if(bids.empty()) return nullopt;
+
+    return bids.begin()->first;
+}
+
+
+// Get the lowest ask
+optional<int64_t> OrderBook::BestAsk() const{
+
+        if(asks.empty()) return nullopt;
+
+    return asks.begin()->first;
+}
