@@ -6,6 +6,19 @@ using namespace std;
 #include <iterator>
 #include <stdexcept>
 
+// Helper function to display prices in currency format
+namespace {
+
+void printPrice(int64_t price) {
+    std::cout << price / 100 << '.'
+              << std::setw(2)
+              << std::setfill('0')
+              << price % 100
+              << std::setfill(' ');
+}
+
+}
+
 
 bool OrderBook::addOrder(const Order &order){
     const uint64_t id = order.getOrderID();
@@ -171,4 +184,44 @@ optional<int64_t> OrderBook::BestAsk() const{
         if(asks.empty()) return nullopt;
 
     return asks.begin()->first;
+}
+
+
+// Display the order book
+void OrderBook::display() const {
+
+    auto printSide = [](const auto& levels,
+                        const char* heading) {
+
+        std::cout << "\n" << heading << "\n";
+        std::cout << "-------------------------\n";
+
+        if (levels.empty()) {
+            std::cout << "Empty\n";
+            return;
+        }
+
+        for (const auto& [price, level] : levels) {
+
+            std::cout << "Price: ";
+            printPrice(price);
+
+            std::cout << " | Total Quantity: "
+                      << level.totalQuantity << '\n';
+
+            for (const auto& order : level.orders) {
+
+                std::cout << "    Order ID: "
+                          << order.getOrderID()
+                          << " | Remaining: "
+                          << order.getRemainingQuantity()
+                          << " | Time: "
+                          << order.getTimestamp()
+                          << '\n';
+            }
+        }
+    };
+
+    printSide(bids, "BUY ORDERS (BIDS)");
+    printSide(asks, "SELL ORDERS (ASKS)");
 }
