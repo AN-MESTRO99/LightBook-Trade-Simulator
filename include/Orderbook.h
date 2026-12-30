@@ -10,9 +10,13 @@
 #include<functional>
 #include<optional>   
 
+class MatchingEngine;
 
 class OrderBook{
+    
     private:
+        friend class MatchingEngine;
+
         using Price = int64_t;
         using OrderList = std::list<Order>;
 
